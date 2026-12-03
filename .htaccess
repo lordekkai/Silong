@@ -1,0 +1,6 @@
+# SILONG - Apache settings (XAMPP allows .htaccess in htdocs by default)
+Options -Indexes
+# Helper files that are only meant to be included by other PHP files
+<FilesMatch "^_.*\.php$">
+    Require all denied
+</FilesMatch>
