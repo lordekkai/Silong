@@ -1,0 +1,16 @@
+# Secrets: the real .env must live OUTSIDE the project (C:\xampp\silong_private), but just in case:
+.env
+*.env
+!private_example/env.example
+!private_example/.env.example
+
+# Generated at run time
+backups/*.sql
+logs/
+*.log
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
