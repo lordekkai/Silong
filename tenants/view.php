@@ -1,5 +1,5 @@
 <?php
-/** SILONG - tenants/view.php : details, rental info, balance, bills and payment history. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('tenants.view');
 $db = getDB();
@@ -12,16 +12,16 @@ $t = $s->fetch();
 if (!$t) { showErrorPage(404, 'Tenant not found', 'That tenant does not exist.'); }
 refreshOverdueBills();
 
-// Decrypt the emergency number only for authorized users (Security Feature 06).
+
 $emergency = 'Not on file';
 if ($t['emergency_contact_enc'] !== null) {
     $plain = decryptData(['ciphertext' => $t['emergency_contact_enc'], 'iv' => $t['emergency_contact_iv'], 'tag' => $t['emergency_contact_tag']]);
     if ($plain === null) {
         $emergency = 'Unavailable (wrong key or data was altered)';
-    } elseif (can('tenants.edit')) {                      // administrators see the full number
+    } elseif (can('tenants.edit')) {
         $emergency = $plain;
         logAudit('Sensitive Data Viewed', 'Tenants', "Decrypted emergency contact of {$t['tenant_code']}");
-    } else {                                              // staff see it masked
+    } else {
         $emergency = str_repeat('•', max(0, strlen($plain) - 4)) . substr($plain, -4);
     }
 }

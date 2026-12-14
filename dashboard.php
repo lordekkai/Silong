@@ -1,5 +1,5 @@
 <?php
-/** SILONG - dashboard.php : every number comes from real database queries. */
+
 require_once __DIR__ . '/includes/bootstrap.php';
 requirePermission('dashboard.view');
 refreshOverdueBills();
@@ -18,7 +18,7 @@ $stats = [
     'outstanding' => (float)$one('SELECT COALESCE(SUM(balance),0) FROM bills'),
 ];
 
-// ---- chart data ----
+
 $year = (int)date('Y');
 $monthly = array_fill(1, 12, 0.0);
 $st = $db->prepare("SELECT MONTH(payment_date) m, SUM(amount) s FROM payments WHERE status='valid' AND YEAR(payment_date) = ? GROUP BY m");
@@ -44,7 +44,7 @@ $charts = [
                   'datasets' => [['label' => 'Bills', 'data' => array_values($billStatus), 'colors' => ['#16A34A', '#F59E0B', '#94A3B8', '#DC2626']]]],
 ];
 
-// ---- lists ----
+
 $recentPayments = $db->query("SELECT p.receipt_number, p.payment_date, p.amount, p.payment_method, b.tenant_name
     FROM payments p JOIN bills b ON b.id = p.bill_id WHERE p.status = 'valid' ORDER BY p.payment_date DESC, p.id DESC LIMIT 6")->fetchAll();
 $recentTenants = $db->query("SELECT t.id, t.tenant_code, t.first_name, t.last_name, t.move_in_date, r.room_number

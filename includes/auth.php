@@ -1,29 +1,29 @@
 <?php
-/**
- * SILONG - includes/auth.php
- * Secure login, sessions and lockout.
- */
 
-// A valid bcrypt hash of a random string. Used so that "unknown username" takes
-// the same time as "wrong password" (no timing clue about which usernames exist).
+
+
+
+
+
+
 const DUMMY_HASH = '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza';
 
 function startSecureSession(): void
 {
-    ini_set('session.use_strict_mode', '1');     // refuse session IDs we did not create
-    ini_set('session.use_only_cookies', '1');    // never accept the ID from the URL
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
     session_name('SILONGSESSID');
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
-        'secure'   => isHttps(),     // Secure flag whenever HTTPS is used
-        'httponly' => true,          // JavaScript cannot read the cookie
-        'samesite' => 'Strict',      // not sent on cross-site requests
+        'secure'   => isHttps(),
+        'httponly' => true,
+        'samesite' => 'Strict',
     ]);
     session_start();
 }
 
-/** First page for the signed-in user: tenants go to their portal, staff and admin to the dashboard. */
+
 function homePath(): string
 {
     return (($_SESSION['user']['role'] ?? '') === 'tenant') ? 'portal/index.php' : 'dashboard.php';
@@ -39,7 +39,7 @@ function isLoggedIn(): bool
     return !empty($_SESSION['user']['id']);
 }
 
-/** Protect a page: must be signed in, active, and not timed out. */
+
 function requireLogin(): void
 {
     if (!isLoggedIn()) {
@@ -53,7 +53,7 @@ function requireLogin(): void
         flash('warning', 'You were signed out after a period of inactivity.');
         redirect('login.php');
     }
-    // Re-check the account on every request: deactivated users lose access at once.
+
     $stmt = getDB()->prepare('SELECT id, username, full_name, role, status, must_change_password FROM users WHERE id = ?');
     $stmt->execute([$_SESSION['user']['id']]);
     $row = $stmt->fetch();
@@ -97,7 +97,7 @@ function recordLoginAttempt(?int $userId, string $username, bool $success): void
         ->execute([$userId, mb_substr($username, 0, 50), clientIp(), mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255), $success ? 1 : 0]);
 }
 
-/** Update the failure count while holding the user row, so parallel guesses cannot overwrite each other. */
+
 function registerFailedLogin(PDO $db, int $userId, int $max, int $minutes): array
 {
     $db->beginTransaction();
@@ -125,10 +125,10 @@ function registerFailedLogin(PDO $db, int $userId, int $max, int $minutes): arra
     }
 }
 
-/**
- * Try to sign in. Returns ['ok' => bool, 'message' => string].
- * The error text never says whether the USERNAME exists.
- */
+
+
+
+
 function attemptLogin(string $username, string $password): array
 {
     $db    = getDB();
@@ -141,7 +141,7 @@ function attemptLogin(string $username, string $password): array
     $stmt->execute([$username]);
     $user = $stmt->fetch();
 
-    if (!$user) {                                          // unknown username
+    if (!$user) {
         password_verify($password, DUMMY_HASH);
         recordLoginAttempt(null, $username, false);
         logAuditAs(null, $username, 'Failed Login', 'Authentication', 'Failed login attempt');
@@ -152,7 +152,7 @@ function attemptLogin(string $username, string $password): array
     $uid    = (int)$user['id'];
     $locked = $user['locked_until'] && strtotime($user['locked_until']) > time();
 
-    if ($locked) {                                         // still locked: do not even check the password
+    if ($locked) {
         recordLoginAttempt($uid, $username, false);
         logAuditAs($uid, $user['username'], 'Failed Login', 'Authentication', 'Login attempted while the account is locked');
         checkIpFailures($ip);
@@ -174,7 +174,7 @@ function attemptLogin(string $username, string $password): array
         recordLoginAttempt($uid, $username, false);
         logAuditAs($uid, $user['username'], 'Failed Login', 'Authentication', "Failed login attempt ($attempts of $max)");
 
-        if ($failure['new_lock']) {                        // LOCK THE ACCOUNT
+        if ($failure['new_lock']) {
             logAuditAs($uid, $user['username'], 'Account Locked', 'Security', "Account locked for $mins minutes after $attempts failed attempts");
             createAlert('Account Locked', 'medium', "Account '{$user['username']}' was locked after $attempts failed logins", $uid, 15);
             $lockCount = $db->prepare("SELECT COUNT(*) FROM audit_logs WHERE action = 'Account Locked' AND user_id = ? AND is_demo = 0
@@ -193,14 +193,14 @@ function attemptLogin(string $username, string $password): array
         return $generic;
     }
 
-    // ---- SUCCESS ----
+
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
         $db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $uid]);
     }
     $db->prepare('UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login = NOW() WHERE id = ?')->execute([$uid]);
 
-    session_regenerate_id(true);             // new session ID: blocks session fixation
-    unset($_SESSION['csrf']);                // new CSRF token too
+    session_regenerate_id(true);
+    unset($_SESSION['csrf']);
     $_SESSION['user'] = ['id' => $uid, 'username' => $user['username'], 'full_name' => $user['full_name'], 'role' => $user['role']];
     $_SESSION['last_activity'] = time();
 

@@ -1,5 +1,5 @@
 <?php
-/** SILONG - tenants/edit.php */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('tenants.edit');
 require_once __DIR__ . '/TenantForm.php';
@@ -32,13 +32,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                    ->execute([$c['first_name'], $c['middle_name'] ?: null, $c['last_name'], $c['gender'], $c['contact_number'], $c['email'] ?: null,
                         $c['home_address'], $c['emergency_contact_name'], $c['room_id'] ?: null, $c['move_in_date'], $c['move_out_date'] ?: null,
                         $c['monthly_rent'], $c['security_deposit'], $c['status'], $id]);
-                if ($c['emergency_contact_number'] !== '') {                      // re-encrypt only when a new number is typed
+                if ($c['emergency_contact_number'] !== '') {
                     $enc = encryptData($c['emergency_contact_number']);
                     $db->prepare('UPDATE tenants SET emergency_contact_enc=?, emergency_contact_iv=?, emergency_contact_tag=? WHERE id=?')
                        ->execute([$enc['ciphertext'], $enc['iv'], $enc['tag'], $id]);
                 }
-                syncRoomStatus($db, $tenant['room_id'] ? (int)$tenant['room_id'] : null);   // old room
-                syncRoomStatus($db, $c['room_id'] ?: null);                                  // new room
+                syncRoomStatus($db, $tenant['room_id'] ? (int)$tenant['room_id'] : null);
+                syncRoomStatus($db, $c['room_id'] ?: null);
                 $db->commit();
                 logAudit('Tenant Updated', 'Tenants', "Updated tenant {$tenant['tenant_code']}" . ($c['status'] !== $tenant['status'] ? " (status: {$c['status']})" : ''));
                 flash('success', 'Tenant ' . $tenant['tenant_code'] . ' was updated.');

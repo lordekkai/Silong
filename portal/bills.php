@@ -1,5 +1,5 @@
 <?php
-/** SILONG - portal/bills.php : the tenant's own bills only (tenant comes from the account, never from the URL). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/portal.php';
 $t = requirePortalTenant();

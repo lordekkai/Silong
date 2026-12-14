@@ -1,5 +1,5 @@
 <?php
-/** SILONG - includes/sidebar.php : menu items are shown only when the role allows them. */
+
 $navItems = [
     ['dashboard',  'Dashboard',        'dashboard.php',            'fa-gauge-high',      'dashboard.view'],
     ['tenants',    'Tenants',          'tenants/index.php',        'fa-users',           'tenants.view'],
@@ -15,7 +15,7 @@ $navItems = [
     ['backup',     'Backup & Restore', 'security/backup.php',      'fa-database',        'backup.manage'],
     ['settings',   'Settings',         'settings.php',             'fa-gear',            'settings.manage'],
 ];
-if (($user_role = (currentUser()['role'] ?? '')) === 'tenant') {          // Tenant Portal menu
+if (($user_role = (currentUser()['role'] ?? '')) === 'tenant') {
     $navItems = [
         ['portal',    'My Account',  'portal/index.php',    'fa-house-user',      'portal.view'],
         ['bills',     'My Bills',    'portal/bills.php',    'fa-file-invoice',    'portal.view'],

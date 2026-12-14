@@ -1,5 +1,5 @@
 <?php
-/** SILONG - billing/index.php : all bills with search and filters. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('billing.view');
 refreshOverdueBills();

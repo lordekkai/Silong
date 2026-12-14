@@ -1,10 +1,10 @@
--- =====================================================================
--- SILONG – Boarding House Tenant & Payment Management System
--- File     : database.sql   (SCHEMA ONLY + initial admin + initial settings)
--- Database : silong_db      Engine: InnoDB   Charset: utf8mb4
--- Import   : phpMyAdmin > Import > choose this file (safe to re-run)
--- Sample data lives in DatabaseSeed.sql (import it AFTER this file).
--- =====================================================================
+
+
+
+
+
+
+
 
 CREATE DATABASE IF NOT EXISTS silong_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -13,11 +13,11 @@ USE silong_db;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- ---------------------------------------------------------------------
--- 1. USERS  (Security 01, 02, 03)  Roles: admin, staff, tenant (Tenant Portal)
--- password_hash holds a salted bcrypt hash made by PHP password_hash().
--- failed_attempts / locked_until implement the account lockout.
--- ---------------------------------------------------------------------
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS users (
   id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name            VARCHAR(100) NOT NULL,
@@ -28,22 +28,22 @@ CREATE TABLE IF NOT EXISTS users (
   failed_attempts      TINYINT UNSIGNED NOT NULL DEFAULT 0,
   locked_until         DATETIME NULL,
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,
-  tenant_id            INT UNSIGNED NULL,                 -- only for role 'tenant' (Tenant Portal)
+  tenant_id            INT UNSIGNED NULL,
   last_login           DATETIME NULL,
   created_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_username (username),
-  UNIQUE KEY uq_users_tenant (tenant_id),                 -- one portal account per tenant
+  UNIQUE KEY uq_users_tenant (tenant_id),
   KEY idx_users_role_status (role, status)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 2. ROOMS
--- current occupants are NOT stored; they are counted from active tenants.
--- 'status' is kept in sync by PHP (available/occupied/full) and set by
--- hand only for 'maintenance'.
--- ---------------------------------------------------------------------
+
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS rooms (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   room_number   VARCHAR(10)  NOT NULL,
@@ -62,14 +62,14 @@ CREATE TABLE IF NOT EXISTS rooms (
   CONSTRAINT chk_rooms_capacity CHECK (capacity >= 1)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 3. TENANTS  (Security 06 – AES-256-GCM)
--- The emergency contact number is stored ONLY as ciphertext + iv + tag.
--- Tenants with bills/payments are never hard-deleted: is_deleted = 1.
--- ---------------------------------------------------------------------
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS tenants (
   id                    INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  tenant_code           VARCHAR(20)  NOT NULL,            -- e.g. TNT-0001
+  tenant_code           VARCHAR(20)  NOT NULL,
   first_name            VARCHAR(50)  NOT NULL,
   middle_name           VARCHAR(50)  NULL,
   last_name             VARCHAR(50)  NOT NULL,
@@ -78,16 +78,16 @@ CREATE TABLE IF NOT EXISTS tenants (
   email                 VARCHAR(100) NULL,
   home_address          VARCHAR(255) NOT NULL,
   emergency_contact_name VARCHAR(100) NOT NULL,
-  emergency_contact_enc  VARBINARY(255) NULL,             -- AES ciphertext (raw bytes)
-  emergency_contact_iv   VARBINARY(16)  NULL,             -- random 12-byte IV
-  emergency_contact_tag  VARBINARY(16)  NULL,             -- 16-byte GCM auth tag
-  room_id               INT UNSIGNED NULL,                -- NULL when not assigned
+  emergency_contact_enc  VARBINARY(255) NULL,
+  emergency_contact_iv   VARBINARY(16)  NULL,
+  emergency_contact_tag  VARBINARY(16)  NULL,
+  room_id               INT UNSIGNED NULL,
   move_in_date          DATE NOT NULL,
   move_out_date         DATE NULL,
   monthly_rent          DECIMAL(10,2) NOT NULL,
   security_deposit      DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   status                ENUM('active','inactive','moved_out') NOT NULL DEFAULT 'active',
-  is_deleted            TINYINT(1) NOT NULL DEFAULT 0,    -- soft delete
+  is_deleted            TINYINT(1) NOT NULL DEFAULT 0,
   created_by            INT UNSIGNED NULL,
   created_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -104,24 +104,24 @@ CREATE TABLE IF NOT EXISTS tenants (
   CONSTRAINT chk_tenants_deposit CHECK (security_deposit >= 0)
 ) ENGINE=InnoDB;
 
--- users.tenant_id -> tenants.id (added here because tenants is created after users; safe to run again)
+
 SET @fk := (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
             WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND CONSTRAINT_NAME = 'fk_users_tenant');
 SET @sql := IF(@fk = 0, 'ALTER TABLE users ADD CONSTRAINT fk_users_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON UPDATE CASCADE ON DELETE SET NULL', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- ---------------------------------------------------------------------
--- 4. BILLS
--- One bill per tenant per month (UNIQUE key = no duplicate billing).
--- tenant_name / room_number / amount_due are SNAPSHOTS so old bills do
--- not change when a rate or room changes later.
--- balance = amount_due - amount_paid (kept by PHP inside transactions).
--- STATUS RULE (applied by PHP and used by the seed):
---   balance = 0                         -> paid
---   balance > 0 AND due_date < today    -> overdue
---   balance > 0 AND amount_paid > 0     -> partial
---   otherwise                           -> unpaid
--- ---------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS bills (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   tenant_id     INT UNSIGNED NOT NULL,
@@ -150,15 +150,15 @@ CREATE TABLE IF NOT EXISTS bills (
                                       AND amount_paid <= amount_due AND balance >= 0)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 5. PAYMENTS
--- A payment is never deleted: it is VOIDED (status='voided') so the
--- history stays intact. Only status='valid' rows count toward a bill.
--- request_token (unique) blocks duplicate form submissions.
--- ---------------------------------------------------------------------
+
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS payments (
   id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  receipt_number   VARCHAR(25)  NOT NULL,                 -- e.g. RCT-2026-0001
+  receipt_number   VARCHAR(25)  NOT NULL,
   bill_id          INT UNSIGNED NOT NULL,
   tenant_id        INT UNSIGNED NOT NULL,
   payment_date     DATE NOT NULL,
@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS payments (
   voided_by        INT UNSIGNED NULL,
   voided_at        DATETIME NULL,
   void_reason      VARCHAR(255) NULL,
-  request_token    CHAR(64) NULL,                         -- duplicate-submission guard
+  request_token    CHAR(64) NULL,
   created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -192,10 +192,10 @@ CREATE TABLE IF NOT EXISTS payments (
   CONSTRAINT chk_payments_amount CHECK (amount > 0)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 6. AUDIT LOGS  (Security 04) – append-only from the application.
--- The app has NO edit/delete screen for this table.
--- ---------------------------------------------------------------------
+
+
+
+
 CREATE TABLE IF NOT EXISTS audit_logs (
   id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id           INT UNSIGNED NULL,
@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   description       VARCHAR(500) NOT NULL,
   ip_address        VARCHAR(45)  NULL,
   user_agent        VARCHAR(255) NULL,
-  is_demo           TINYINT(1) NOT NULL DEFAULT 0,        -- 1 = seeded sample row
+  is_demo           TINYINT(1) NOT NULL DEFAULT 0,
   created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_audit_user (user_id),
@@ -216,9 +216,9 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 7. SECURITY ALERTS  (Security 05)
--- ---------------------------------------------------------------------
+
+
+
 CREATE TABLE IF NOT EXISTS security_alerts (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   alert_type      VARCHAR(60) NOT NULL,
@@ -240,10 +240,10 @@ CREATE TABLE IF NOT EXISTS security_alerts (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 8. LOGIN ATTEMPTS  (Security 02, 05)
--- username_attempted is stored even for unknown usernames (user_id NULL).
--- ---------------------------------------------------------------------
+
+
+
+
 CREATE TABLE IF NOT EXISTS login_attempts (
   id                 INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id            INT UNSIGNED NULL,
@@ -260,9 +260,9 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 9. SYSTEM SETTINGS
--- ---------------------------------------------------------------------
+
+
+
 CREATE TABLE IF NOT EXISTS system_settings (
   setting_key   VARCHAR(60) NOT NULL,
   setting_value VARCHAR(255) NOT NULL,
@@ -273,10 +273,10 @@ CREATE TABLE IF NOT EXISTS system_settings (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 10. BACKUPS  (Security 07) – one row per backup file
--- 'sample' = seeded demo row that has no real file behind it.
--- ---------------------------------------------------------------------
+
+
+
+
 CREATE TABLE IF NOT EXISTS backups (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   file_name  VARCHAR(120) NOT NULL,
@@ -291,9 +291,9 @@ CREATE TABLE IF NOT EXISTS backups (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------------
--- 11. NOTIFICATIONS – in-app notices for admins (Security 05)
--- ---------------------------------------------------------------------
+
+
+
 CREATE TABLE IF NOT EXISTS notifications (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id    INT UNSIGNED NOT NULL,
@@ -309,13 +309,13 @@ CREATE TABLE IF NOT EXISTS notifications (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- =====================================================================
--- INITIAL DATA (required for the app to start)
--- =====================================================================
 
--- Initial administrator. Password: Admin@123  (DEMO ONLY – change it!)
--- The value below is a bcrypt hash produced by PHP password_hash();
--- the plain-text password is NOT stored anywhere in the database.
+
+
+
+
+
+
 INSERT IGNORE INTO users
   (id, full_name, username, password_hash, role, status, must_change_password)
 VALUES
@@ -323,7 +323,7 @@ VALUES
    '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza',
    'admin', 'active', 0);
 
--- Initial system settings
+
 INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES
   ('system_name',            'SILONG'),
   ('boarding_house_name',    'SILONG Boarding House'),

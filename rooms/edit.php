@@ -1,5 +1,5 @@
 <?php
-/** SILONG - rooms/edit.php */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('rooms.edit');
 require_once __DIR__ . '/RoomForm.php';
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare('UPDATE rooms SET room_number=?, room_type=?, monthly_rate=?, capacity=?, description=?, status=? WHERE id=?')
                ->execute([$c['room_number'], $c['room_type'], $c['monthly_rate'], (int)$c['capacity'], $c['description'] ?: null,
                           $c['maintenance'] ? 'maintenance' : 'available', $id]);
-            syncRoomStatus($db, $id);            // recalculates available / occupied / full
+            syncRoomStatus($db, $id);
             $db->commit();
         } catch (Throwable $e) { $db->rollBack(); throw $e; }
         logAudit('Room Updated', 'Rooms', 'Updated room ' . $c['room_number']);

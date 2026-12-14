@@ -1,5 +1,5 @@
 <?php
-/** SILONG - portal/index.php : Tenant Portal home (own information, balance and latest bills/payments). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/portal.php';
 $t = requirePortalTenant();

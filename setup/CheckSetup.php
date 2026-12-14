@@ -1,9 +1,9 @@
 <?php
-/**
- * SILONG - setup/CheckSetup.php   (command line only)
- * Verifies that SILONG is installed correctly (PHP, key, database, encryption).
- * Run:  C:\xampp\php\php.exe setup\CheckSetup.php
- */
+
+
+
+
+
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit('Command line only.');
@@ -26,7 +26,7 @@ $envFileFound = is_file(silongEnvFile()) && @file_get_contents(silongEnvFile()) 
 check('.env file found outside htdocs', $envFileFound, 'create ' . silongEnvFile());
 check('AES-256-GCM key configured', isEncryptionConfigured(), 'run setup/GenerateKey.php and paste into .env');
 
-// AES round trip + tamper test
+
 if (isEncryptionConfigured()) {
     $enc = encryptData('09000000000');
     check('AES round trip (encrypt then decrypt)', decryptData($enc) === '09000000000');

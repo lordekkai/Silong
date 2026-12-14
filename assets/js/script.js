@@ -1,16 +1,16 @@
-/* SILONG – shared interface behaviour (no inline scripts: works with the CSP) */
+
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  /* ---------- toasts ---------- */
+
   function toast(message, type) {
     var stack = $('#toastStack');
     if (!stack) { return; }
     var el = document.createElement('div');
     el.className = 'toast toast-' + (type || 'info');
-    el.textContent = message;                       // textContent: no HTML injection
+    el.textContent = message;
     stack.appendChild(el);
     setTimeout(function () { el.remove(); }, 5500);
   }
@@ -19,15 +19,34 @@
     try { JSON.parse(stack.dataset.flash).forEach(function (f) { toast(f.message, f.type); }); } catch (e) {}
   }
 
-  /* ---------- mobile menu ---------- */
+
   var menu = $('#menuToggle');
   if (menu) { menu.addEventListener('click', function () { $('#sidebar').classList.toggle('open'); }); }
 
-  /* ---------- modals ---------- */
+
+  var notificationToggle = $('#notificationToggle');
+  var notificationDropdown = $('#notificationDropdown');
+  function closeNotificationDropdown() {
+    if (!notificationToggle || !notificationDropdown) { return; }
+    notificationDropdown.hidden = true;
+    notificationToggle.setAttribute('aria-expanded', 'false');
+  }
+  if (notificationToggle && notificationDropdown) {
+    notificationToggle.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      notificationDropdown.hidden = !notificationDropdown.hidden;
+      notificationToggle.setAttribute('aria-expanded', notificationDropdown.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest('#notificationWrap')) { closeNotificationDropdown(); }
+    });
+  }
+
+
   function openModal(id, trigger) {
     var m = document.getElementById(id);
     if (!m) { return; }
-    if (trigger && trigger.dataset.fill) {          // fill the modal form from JSON
+    if (trigger && trigger.dataset.fill) {
       try {
         var data = JSON.parse(trigger.dataset.fill);
         Object.keys(data).forEach(function (k) {
@@ -50,10 +69,13 @@
     if (pr) { window.print(); }
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') { $$('.modal').forEach(function (m) { m.hidden = true; }); }
+    if (ev.key === 'Escape') {
+      $$('.modal').forEach(function (m) { m.hidden = true; });
+      closeNotificationDropdown();
+    }
   });
 
-  /* ---------- confirmation dialog ---------- */
+
   var pending = null;
   document.addEventListener('submit', function (ev) {
     var form = ev.target;
@@ -74,7 +96,7 @@
     });
   }
 
-  /* ---------- client-side validation (usability only: the server always re-checks) ---------- */
+
   document.addEventListener('submit', function (ev) {
     var form = ev.target;
     if (form.classList.contains('js-validate') && !form.checkValidity()) {
@@ -88,11 +110,11 @@
       var other = $('[name="' + pw.dataset.match + '"]', form);
       if (other && other.value !== pw.value) { ev.preventDefault(); toast('The two passwords do not match.', 'danger'); return; }
     }
-    if (form.dataset.sent) { ev.preventDefault(); return; }   // block double submit
+    if (form.dataset.sent) { ev.preventDefault(); return; }
     if (!ev.defaultPrevented) { form.dataset.sent = '1'; }
   });
 
-  /* ---------- password helpers ---------- */
+
   $$('.pw-toggle').forEach(function (b) {
     b.addEventListener('click', function () {
       var input = document.getElementById(b.dataset.target);
@@ -117,7 +139,7 @@
     });
   });
 
-  /* ---------- payment form: bill choice fills the balance ---------- */
+
   $$('select[data-balance-target]').forEach(function (sel) {
     function fill() {
       var opt = sel.options[sel.selectedIndex];
@@ -127,7 +149,7 @@
     sel.addEventListener('change', fill);
   });
 
-  /* ---------- tenant form: room choice suggests the rent ---------- */
+
   $$('select[data-rate-target]').forEach(function (sel) {
     sel.addEventListener('change', function () {
       var opt = sel.options[sel.selectedIndex];
@@ -140,6 +162,6 @@
     if (t) { t.addEventListener('input', function () { t.dataset.auto = '0'; }); }
   });
 
-  /* ---------- auto-submit filters ---------- */
+
   $$('select[data-autosubmit]').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); });
 })();

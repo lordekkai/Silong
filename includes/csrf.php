@@ -1,10 +1,10 @@
 <?php
-/**
- * SILONG - includes/csrf.php
- * CSRF protection (Security Feature 08): every POST form carries a secret
- * token that only our own pages know. A forged form from another website
- * cannot include it, so the server rejects the request.
- */
+
+
+
+
+
+
 function csrfToken(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -18,7 +18,7 @@ function csrfField(): string
     return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
 }
 
-/** Call at the top of every script that handles a POST. */
+
 function verifyCsrf(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {

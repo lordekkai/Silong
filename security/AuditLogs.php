@@ -1,5 +1,5 @@
 <?php
-/** SILONG - security/AuditLogs.php : read-only audit trail with filters (admin only). No edit or delete exists. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('audit.view');
 $db = getDB();

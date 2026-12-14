@@ -1,8 +1,8 @@
 <?php
-/** SILONG - tenants/TenantForm.php : shared validation, room list and form for add/edit. */
+
 if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 
-/** Validate tenant input on the server. Returns [errors, clean values]. */
+
 function tenantValidate(bool $isEdit): array
 {
     $errors = [];
@@ -34,14 +34,14 @@ function tenantValidate(bool $isEdit): array
     if ($c['move_out_date'] !== '' && isValidDate($c['move_in_date']) && isValidDate($c['move_out_date']) && $c['move_out_date'] < $c['move_in_date']) {
         $errors[] = 'Move-out date cannot be before the move-in date.';
     }
-    // Tenants who are not active do not occupy a room.
+
     $c['room_id'] = ($c['status'] === 'active') ? (int)toId($c['room_id']) : 0;
     if ($c['status'] === 'moved_out' && $c['move_out_date'] === '') { $c['move_out_date'] = date('Y-m-d'); }
     if ($c['status'] === 'active') { $c['move_out_date'] = ''; }
     return [$errors, $c];
 }
 
-/** Rooms for the dropdown, with live occupant counts. */
+
 function tenantRoomOptions(PDO $db): array
 {
     return $db->query("SELECT r.id, r.room_number, r.room_type, r.monthly_rate, r.capacity, r.status,
@@ -49,10 +49,10 @@ function tenantRoomOptions(PDO $db): array
             FROM rooms r ORDER BY r.room_number")->fetchAll();
 }
 
-/**
- * Check (and lock) the chosen room inside a transaction.
- * Returns an error text or '' when the tenant may move in.
- */
+
+
+
+
 function checkRoomForTenant(PDO $db, int $roomId, int $tenantId): string
 {
     $r = $db->prepare('SELECT room_number, capacity, status FROM rooms WHERE id = ? FOR UPDATE');

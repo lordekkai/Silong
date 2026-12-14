@@ -1,5 +1,5 @@
 <?php
-/** SILONG - rooms/delete.php : POST only; a room with active tenants cannot be deleted. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('rooms.delete');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('rooms/index.php'); }

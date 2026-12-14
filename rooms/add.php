@@ -1,5 +1,5 @@
 <?php
-/** SILONG - rooms/add.php */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('rooms.add');
 require_once __DIR__ . '/RoomForm.php';

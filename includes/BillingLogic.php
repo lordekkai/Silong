@@ -1,14 +1,14 @@
 <?php
-/**
- * SILONG - includes/BillingLogic.php
- * Bill status, balances, billing generation and room occupancy.
- * All money rules live here so every page uses the same logic.
- */
 
-/**
- * Status rule:  balance = 0 -> paid | balance > 0 and past due -> overdue
- *               | something paid -> partial | otherwise unpaid
- */
+
+
+
+
+
+
+
+
+
 function billStatus(float $balance, float $paid, string $dueDate): string
 {
     if ($balance <= 0)                  { return 'paid'; }
@@ -16,10 +16,10 @@ function billStatus(float $balance, float $paid, string $dueDate): string
     return $paid > 0 ? 'partial' : 'unpaid';
 }
 
-/**
- * Recalculate one bill from its VALID payments. Call inside a transaction.
- * The bill row is locked first so two cashiers cannot change it at once.
- */
+
+
+
+
 function recalcBill(PDO $db, int $billId): array
 {
     $b = $db->prepare('SELECT id, amount_due, due_date FROM bills WHERE id = ? FOR UPDATE');
@@ -37,17 +37,17 @@ function recalcBill(PDO $db, int $billId): array
     return ['paid' => $paid, 'balance' => $balance, 'status' => $status];
 }
 
-/** Bills that became overdue since the last visit. */
+
 function refreshOverdueBills(): void
 {
     getDB()->exec("UPDATE bills SET status = 'overdue' WHERE balance > 0 AND due_date < CURDATE() AND status <> 'overdue'");
 }
 
-/**
- * Generate the monthly bill for every active tenant (one transaction).
- * UNIQUE(tenant, month, year) + INSERT IGNORE = repeating it never duplicates.
- * Returns [created, skipped].
- */
+
+
+
+
+
 function generateMonthlyBills(int $month, int $year, ?int $userId): array
 {
     $db  = getDB();
@@ -82,7 +82,7 @@ function generateMonthlyBills(int $month, int $year, ?int $userId): array
     }
 }
 
-/** Keep a room's status in step with its active tenants (maintenance is manual). */
+
 function syncRoomStatus(PDO $db, ?int $roomId): void
 {
     if (!$roomId) {

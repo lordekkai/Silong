@@ -1,9 +1,9 @@
 <?php
-/**
- * SILONG - includes/ReceiptView.php
- * ONE printable receipt page used by staff/admin (payments/receipt.php) and by tenants (portal/receipt.php).
- * When $onlyTenantId is given (tenants), a receipt that belongs to someone else is refused and logged.
- */
+
+
+
+
+
 if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 
 function showReceipt(int $id, ?int $onlyTenantId, string $backPath, string $activeNav): void
@@ -14,16 +14,16 @@ function showReceipt(int $id, ?int $onlyTenantId, string $backPath, string $acti
     $s->execute([$id]);
     $p = $s->fetch();
 
-    // A tenant may only open THEIR OWN receipts (stops "change the number in the URL" attacks).
+
     if ($onlyTenantId !== null && $p && (int)$p['tenant_id'] !== $onlyTenantId) {
         logAudit('Unauthorized Access Attempt', 'Security', "Tenant portal user tried to open receipt id $id of another tenant");
         createAlert('Unauthorized Access Attempt', 'medium', "A tenant tried to open another tenant's receipt", currentUser()['id'] ?? null, 10);
-        $p = false;                                   // answer exactly like "does not exist"
+        $p = false;
     }
     if (!$p) { showErrorPage(404, 'Receipt not found', 'That receipt does not exist.'); }
     if ($p['status'] !== 'valid') { showErrorPage(400, 'No receipt', 'This payment was voided, so no official receipt is available.'); }
 
-    // Balance remaining right after THIS payment (counts valid payments up to and including it).
+
     $r = $db->prepare("SELECT COALESCE(SUM(amount),0) FROM payments WHERE bill_id = ? AND status = 'valid' AND id <= ?");
     $r->execute([$p['bill_id'], $id]);
     $remaining = max(0, round((float)$p['amount_due'] - (float)$r->fetchColumn(), 2));

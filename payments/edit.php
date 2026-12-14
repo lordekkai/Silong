@@ -1,9 +1,9 @@
 <?php
-/**
- * SILONG - payments/edit.php : admin corrects date, method, reference or remarks.
- * The AMOUNT cannot be edited: to change an amount, void the payment and record a new one
- * (this keeps the financial trail honest).
- */
+
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('payments.edit');
 require_once __DIR__ . '/PaymentLib.php';

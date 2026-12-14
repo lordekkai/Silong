@@ -1,5 +1,5 @@
 <?php
-/** SILONG - payments/index.php : payment list, filters, total collections. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('payments.view');
 require_once __DIR__ . '/PaymentLib.php';

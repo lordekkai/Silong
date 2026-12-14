@@ -1,5 +1,5 @@
 <?php
-/** SILONG - login.php : sign-in page (Security Features 01 and 02). */
+
 require_once __DIR__ . '/includes/bootstrap.php';
 
 if (isLoggedIn()) {
@@ -14,14 +14,14 @@ $username = $remembered;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
     $username = postStr('username');
-    $password = (string)($_POST['password'] ?? '');       // never trimmed or logged
+    $password = (string)($_POST['password'] ?? '');
 
     if ($username === '' || $password === '' || strlen($username) > 50 || strlen($password) > 200) {
         $error = 'Please enter your username and password.';
     } else {
         $result = attemptLogin($username, $password);
         if ($result['ok']) {
-            // Remember the USERNAME only (never the password).
+
             if (postStr('remember') === '1') {
                 setcookie('silong_user', $username, ['expires' => time() + 30 * 86400, 'path' => '/',
                           'secure' => isHttps(), 'httponly' => true, 'samesite' => 'Strict']);

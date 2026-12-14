@@ -1,5 +1,5 @@
 <?php
-/** SILONG - payments/receipt.php : printable official receipt for staff and admin (valid payments only). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('receipts.view');
 require_once __DIR__ . '/../includes/ReceiptView.php';

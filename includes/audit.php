@@ -1,18 +1,18 @@
 <?php
-/**
- * SILONG - includes/audit.php
- * ONE central function for the audit trail (Security Feature 04).
- * Records who did what and when. NEVER pass passwords or keys to it.
- */
 
-/** Log an action for the signed-in user (or "guest" when nobody is signed in). */
+
+
+
+
+
+
 function logAudit(string $action, string $module, string $description): void
 {
     $u = currentUser();
     logAuditAs($u['id'] ?? null, $u['username'] ?? null, $action, $module, $description);
 }
 
-/** Log an action for a specific user (used by the login code before a session exists). */
+
 function logAuditAs(?int $userId, ?string $username, string $action, string $module, string $description): void
 {
     $sql = 'INSERT INTO audit_logs (user_id, username_snapshot, action, module, description, ip_address, user_agent)
@@ -28,7 +28,7 @@ function logAuditAs(?int $userId, ?string $username, string $action, string $mod
     try {
         getDB()->prepare($sql)->execute(array_merge([$userId], $values));
     } catch (PDOException $e) {
-        try {   // e.g. the user no longer exists after a restore: keep the log, drop the link
+        try {
             getDB()->prepare($sql)->execute(array_merge([null], $values));
         } catch (Throwable $e2) {
             logSystemError('Audit log failed: ' . $e2->getMessage());
@@ -36,7 +36,7 @@ function logAuditAs(?int $userId, ?string $username, string $action, string $mod
     }
 }
 
-/** How many times an action was logged recently from this IP address. */
+
 function countRecentAudit(string $action, int $minutes): int
 {
     $stmt = getDB()->prepare('SELECT COUNT(*) FROM audit_logs WHERE action = ? AND ip_address = ?

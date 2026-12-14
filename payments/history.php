@@ -1,5 +1,5 @@
 <?php
-/** SILONG - payments/history.php : payment history per tenant. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('payments.view');
 refreshOverdueBills();

@@ -1,4 +1,4 @@
-/* SILONG – dashboard widgets */
+
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.3rem}
 .stat{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow);display:flex;gap:.9rem;align-items:center}
 .stat-icon{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:1.15rem;color:#fff;background:var(--secondary);flex:none}

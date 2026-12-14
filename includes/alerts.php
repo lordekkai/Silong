@@ -1,14 +1,14 @@
 <?php
-/**
- * SILONG - includes/alerts.php
- * Intrusion alerts (Security Feature 05). Alerts only WARN the administrator.
- * Nothing here bans a user: unlocking is an administrator decision.
- */
 
-/**
- * Create an alert unless an identical OPEN one was raised in the last
- * $dedupeMinutes (prevents flooding). Also sends in-app notifications.
- */
+
+
+
+
+
+
+
+
+
 function createAlert(string $type, string $severity, string $description, ?int $userId = null, int $dedupeMinutes = 15): void
 {
     try {
@@ -28,7 +28,7 @@ function createAlert(string $type, string $severity, string $description, ?int $
     }
 }
 
-/** In-app notification for every active administrator. */
+
 function notifyAdmins(string $title, string $message): void
 {
     $db = getDB();
@@ -39,19 +39,19 @@ function notifyAdmins(string $title, string $message): void
     }
 }
 
-/** Five or more failed logins from one IP within 15 minutes. */
+
 function checkIpFailures(string $ip): void
 {
     $stmt = getDB()->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip_address = ? AND was_successful = 0
-                              AND is_demo = 0 AND attempted_at >= (NOW() - INTERVAL 15 MINUTE)');
+                              AND is_demo = 0 AND attempted_at >= (NOW() - INTERVAL 5 MINUTE)');
     $stmt->execute([$ip]);
     $n = (int)$stmt->fetchColumn();
     if ($n >= 5) {
-        createAlert('Repeated Failed Logins From One IP', 'high', "$n failed logins from $ip within 15 minutes", null, 15);
+        createAlert('Repeated Failed Logins From One IP', 'high', "$n failed logins from $ip within 5 minutes", null, 5);
     }
 }
 
-/** Parameter tampering / malformed requests (e.g. an id that is not a number). */
+
 function invalidRequest(string $detail): void
 {
     logAudit('Invalid Request', 'Security', mb_substr($detail, 0, 300) . ' (' . requestPath() . ')');

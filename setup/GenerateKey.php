@@ -1,10 +1,10 @@
 <?php
-/**
- * SILONG - setup/GenerateKey.php   (command line only)
- * Prints a fresh random 256-bit AES key. Paste it into the private .env file:
- *   APP_ENCRYPTION_KEY=<the value printed here>
- * Run:  C:\xampp\php\php.exe setup\GenerateKey.php
- */
+
+
+
+
+
+
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit('Command line only.');

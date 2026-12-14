@@ -1,5 +1,5 @@
 <?php
-/** SILONG - settings.php : system and security settings (admin only, validated, audited). */
+
 require_once __DIR__ . '/includes/bootstrap.php';
 requirePermission('settings.manage');
 $db = getDB();

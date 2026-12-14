@@ -1,20 +1,20 @@
--- =====================================================================
--- SILONG – DatabaseSeed.sql        *** DEMONSTRATION DATA – ALL FICTIONAL ***
--- Import AFTER database.sql (phpMyAdmin > silong_db > Import).
--- Safe to run more than once: every row uses a fixed ID with INSERT IGNORE,
--- so re-importing never creates duplicates.
--- Dates are built around the demo date 2 Dec 2026 (see README).
--- Everything here is synthetic: example.com e-mails, 0900-000-xxxx numbers,
--- made-up payment references and 192.0.2.x / 198.51.100.x documentation IPs.
--- Emergency-contact numbers are NOT in this file: run
---   php setup/EncryptDemoData.php
--- once to AES-256-GCM encrypt them with YOUR key (no key is ever stored here).
--- =====================================================================
+
+
+
+
+
+
+
+
+
+
+
+
 USE silong_db;
 SET NAMES utf8mb4;
 
--- Demo accounts (DEMO ONLY): admin / Admin@123   staff / Staff@123.
--- Stored as bcrypt hashes created by PHP password_hash().
+
+
 
 INSERT IGNORE INTO users
   (id, full_name, username, password_hash, role, status, must_change_password)
@@ -22,7 +22,7 @@ VALUES
   (1, 'System Administrator', 'admin', '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza', 'admin', 'active', 0),
   (2, 'Staff Member', 'staff', '$2y$10$l1.se8s7guDknMbwx5YgAukt9w./VmEBi2j4A7qwzmaxCDzEd6IXO', 'staff', 'active', 0);
 
--- Rooms (status matches the active tenants assigned below)
+
 INSERT IGNORE INTO rooms
   (id, room_number, room_type, monthly_rate, capacity, description, status)
 VALUES
@@ -42,7 +42,7 @@ VALUES
   (14, '204', 'Single', '2500.00', 1, 'Under maintenance: ceiling repair', 'maintenance'),
   (15, '205', 'Double', '3600.00', 2, 'Second floor, aircon-ready double room', 'available');
 
--- Tenants: 12 active, 1 inactive, 1 moved out. Emergency-contact columns are filled by the setup script.
+
 INSERT IGNORE INTO tenants
   (id, tenant_code, first_name, middle_name, last_name, gender, contact_number, email, home_address, emergency_contact_name, emergency_contact_enc, emergency_contact_iv, emergency_contact_tag, room_id, move_in_date, move_out_date, monthly_rent, security_deposit, status, is_deleted, created_by, created_at)
 VALUES
@@ -61,14 +61,14 @@ VALUES
   (13, 'TNT-0013', 'Jose', NULL, 'Castillo', 'Male', '09000001013', 'jose.castillo@example.com', '58 Jacinto St., Barangay Patag, Cagayan de Oro City', 'Mercedes Castillo', NULL, NULL, NULL, NULL, '2026-07-01', NULL, '2500.00', '2500.00', 'inactive', 0, 1, '2026-07-01 09:00:00'),
   (14, 'TNT-0014', 'Grace', NULL, 'Domingo', 'Female', '09000001014', 'grace.domingo@example.com', '27 Aglipay St., Barangay Lumbia, Cagayan de Oro City', 'Ernesto Domingo', NULL, NULL, NULL, NULL, '2026-06-01', '2026-10-31', '2500.00', '2500.00', 'moved_out', 0, 1, '2026-06-01 09:00:00');
 
--- Tenant Portal demo accounts (DEMO ONLY): juan (TNT-0001) and ana (TNT-0004). Password: Tenant@123
+
 INSERT IGNORE INTO users
   (id, full_name, username, password_hash, role, status, must_change_password, tenant_id)
 VALUES
   (3, 'Juan Dela Cruz', 'juan', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 0, 1),
   (4, 'Ana Garcia', 'ana', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 0, 4);
 
--- Bills: Sep–Dec 2026, due on the 5th. Status rule is documented in database.sql.
+
 INSERT IGNORE INTO bills
   (id, tenant_id, tenant_name, room_number, billing_month, billing_year, amount_due, amount_paid, balance, due_date, status, created_by, created_at)
 VALUES
@@ -121,7 +121,7 @@ VALUES
   (47, 11, 'Rico Aquino', '109', 12, 2026, '2800.00', '1000.00', '1800.00', '2026-12-05', 'partial', 1, '2026-12-01 08:00:00'),
   (48, 12, 'Liza Navarro', '201', 12, 2026, '2500.00', '0.00', '2500.00', '2026-12-05', 'unpaid', 1, '2026-12-01 08:00:00');
 
--- Payments: fictional, manually entered. One voided duplicate (RCT shown as voided) is kept for history.
+
 INSERT IGNORE INTO payments
   (id, receipt_number, bill_id, tenant_id, payment_date, amount, payment_method, reference_number, received_by, remarks, status, voided_by, voided_at, void_reason, created_at)
 VALUES
@@ -171,7 +171,7 @@ VALUES
   (44, 'RCT-2026-0044', 39, 3, '2026-12-02', '1800.00', 'Maya', 'MY-100044', 2, NULL, 'valid', NULL, NULL, NULL, '2026-12-02 10:44:00'),
   (45, 'RCT-2026-0045', 47, 11, '2026-12-02', '1000.00', 'Bank Transfer', 'BT-100045', 1, NULL, 'valid', NULL, NULL, NULL, '2026-12-02 10:45:00');
 
--- Sample audit log entries (is_demo = 1)
+
 INSERT IGNORE INTO audit_logs
   (id, user_id, username_snapshot, action, module, description, ip_address, user_agent, is_demo, created_at)
 VALUES
@@ -207,15 +207,19 @@ VALUES
   (11, NULL, 'admin1', '198.51.100.23', 'Mozilla/5.0 (Windows NT 10.0)', 0, 1, '2026-11-30 22:02:14'),
   (12, 1, 'admin', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0)', 1, 1, '2026-12-01 07:55:12');
 
--- Sample intrusion alerts (is_demo = 1)
+
 INSERT IGNORE INTO security_alerts
   (id, alert_type, severity, description, related_user_id, ip_address, status, resolved_by, detected_at, resolved_at, is_demo)
 VALUES
   (1, 'Multiple Failed Logins', 'high', '5 failed logins for one account from 192.0.2.45', 2, '192.0.2.45', 'reviewed', 1, '2026-11-28 20:11:30', '2026-11-28 20:40:00', 1),
   (2, 'Account Locked', 'medium', 'Account "staff" locked after repeated failures', 2, '192.0.2.45', 'resolved', 1, '2026-11-28 20:11:26', '2026-11-28 20:40:10', 1),
   (3, 'Unauthorized Access Attempt', 'medium', 'Staff account requested an admin-only page', 2, '127.0.0.1', 'open', NULL, '2026-11-29 09:05:34', NULL, 1),
-  (4, 'Repeated Failed Logins From One IP', 'high', '4 failed logins with different usernames from 198.51.100.23', NULL, '198.51.100.23', 'open', NULL, '2026-11-30 22:02:15', NULL, 1),
+  (4, 'Repeated Failed Logins From One IP', 'high', '5 failed logins from 198.51.100.23 within 5 minutes', NULL, '198.51.100.23', 'open', NULL, '2026-11-30 22:02:15', NULL, 1),
   (5, 'CSRF Validation Failure', 'low', 'A form was submitted with an invalid security token', NULL, '192.0.2.77', 'open', NULL, '2026-12-01 10:20:00', NULL, 1);
+
+UPDATE security_alerts
+SET description = '5 failed logins from 198.51.100.23 within 5 minutes'
+WHERE id = 4 AND is_demo = 1 AND alert_type = 'Repeated Failed Logins From One IP';
 
 INSERT IGNORE INTO notifications
   (id, user_id, title, message, is_read, created_at)

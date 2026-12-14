@@ -1,5 +1,5 @@
 <?php
-/** SILONG - reports/index.php : 8 reports with filters, print and CSV export. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('reports.view');
 refreshOverdueBills();
@@ -15,13 +15,13 @@ $REPORTS = [
     'payment_history'    => 'Payment History Report',
     'staff_transactions' => 'Staff Transaction Report',
 ];
-// Staff may open only some reports. The check is on the server, not just in the menu.
+
 $allowed = can('users.manage') ? array_keys($REPORTS) : STAFF_REPORTS;
 $key = getStr('report') !== '' ? getStr('report') : $allowed[0];
 if (!isset($REPORTS[$key])) { invalidRequest('Unknown report requested'); }
 if (!in_array($key, $allowed, true)) { denyAccess('reports.' . $key); }
 
-// ---- filters (all validated) ----
+
 $month = toId($_GET['month'] ?? '') ?: (int)date('n'); if ($month > 12) { $month = (int)date('n'); }
 $year  = toId($_GET['year'] ?? '') ?: (int)date('Y'); if ($year < 2000 || $year > 2100) { $year = (int)date('Y'); }
 $from = getStr('from'); $to = getStr('to'); $tenantId = toId($_GET['tenant'] ?? ''); $userId = toId($_GET['user'] ?? '');
@@ -114,19 +114,19 @@ switch ($key) {
         $subtitle = ($from ?: 'start') . ' to ' . ($to ?: 'today');
         break;
 }
-// Totals row for every money column
+
 $totals = [];
 foreach ($money as $i) { $totals[$i] = array_sum(array_map(fn($r) => in_array($key, ['payment_history', 'staff_transactions'], true) && end($r) === 'voided' ? 0 : (float)$r[$i], $rows)); }
-if ($key === 'room_occupancy') { unset($totals[2]); }    // a total of room rates is meaningless
+if ($key === 'room_occupancy') { unset($totals[2]); }
 if ($key === 'tenant_info') { $totals = []; }
 
-// ---- CSV export ----
+
 if (getStr('export') === 'csv') {
     logAudit('Report Exported', 'Reports', $REPORTS[$key] . ' exported to CSV (' . count($rows) . ' rows)');
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="silong_' . $key . '_' . date('Ymd') . '.csv"');
     $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");                                           // UTF-8 BOM for Excel
+    fwrite($out, "\xEF\xBB\xBF");
     fputcsv($out, ['SILONG - ' . $REPORTS[$key] . ' (' . $subtitle . ')']);
     if (demoMode()) { fputcsv($out, ['DEMO MODE - fictional data for academic demonstration only']); }
     fputcsv($out, $cols);
@@ -138,7 +138,7 @@ if (getStr('export') === 'csv') {
 
 $tenants = $db->query('SELECT id, first_name, last_name FROM tenants WHERE is_deleted = 0 ORDER BY last_name, first_name')->fetchAll();
 $users = can('users.manage') ? $db->query('SELECT id, full_name FROM users ORDER BY full_name')->fetchAll() : [];
-$show = [   // which filters each report uses
+$show = [
     'monthly_income' => ['month', 'year'], 'annual_income' => ['year'], 'tenant_info' => ['tenant', 'tstatus'],
     'room_occupancy' => [], 'unpaid_bills' => ['tenant', 'bstatus', 'range'], 'overdue' => ['tenant', 'range'],
     'payment_history' => ['tenant', 'pstatus', 'range'], 'staff_transactions' => ['user', 'range'],

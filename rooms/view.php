@@ -1,5 +1,5 @@
 <?php
-/** SILONG - rooms/view.php : room details and current occupants. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('rooms.view');
 $db = getDB();

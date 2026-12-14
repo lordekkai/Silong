@@ -1,5 +1,5 @@
 <?php
-/** SILONG - payments/void.php : admin voids a payment (kept in history, balance restored). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('payments.void');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('payments/index.php'); }

@@ -1,5 +1,5 @@
 <?php
-/** SILONG - tenants/index.php : search and filter tenants. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('tenants.view');
 $db = getDB();

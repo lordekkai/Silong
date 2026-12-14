@@ -1,5 +1,5 @@
 <?php
-/** SILONG - rooms/index.php : list, search and filter rooms. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('rooms.view');
 $db = getDB();

@@ -1,9 +1,9 @@
 <?php
-/**
- * SILONG - tenants/delete.php : POST only.
- * "Delete" = soft delete. The tenant is hidden and marked Moved Out, the room is released,
- * and every bill / payment record is KEPT for the financial history.
- */
+
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('tenants.delete');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('tenants/index.php'); }

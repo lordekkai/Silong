@@ -1,4 +1,4 @@
-/* SILONG – draws the dashboard charts from JSON stored in data-chart attributes. */
+
 (function () {
   'use strict';
   if (typeof Chart === 'undefined') { return; }

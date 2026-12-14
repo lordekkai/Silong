@@ -1,5 +1,5 @@
 <?php
-/** SILONG - billing/generate.php : create the monthly bills (safe to repeat: no duplicates). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('billing.generate');
 

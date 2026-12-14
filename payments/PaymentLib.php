@@ -1,10 +1,10 @@
 <?php
-/** SILONG - payments/PaymentLib.php : shared payment constants and filters. */
+
 if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 
 const PAYMENT_METHODS = ['Cash', 'GCash', 'Maya', 'Bank Transfer', 'Other'];
 
-/** Validate the fields that can be typed for a payment. Returns [errors, clean]. */
+
 function paymentValidateCommon(): array
 {
     $errors = [];

@@ -1,21 +1,21 @@
 <?php
-/**
- * SILONG - includes/BackupLib.php
- * Database backup and restore (Security Feature 07) in plain PHP + PDO, so it works on
- * every XAMPP install (no mysqldump needed).
- *
- * BACKUP FILE FORMAT (one statement per line, so it can be checked line by line):
- *   -- SILONG BACKUP v1 ... DROP TABLE / CREATE TABLE / INSERT lines ... -- HMAC: <signature>
- * The signature is an HMAC-SHA256 made with the application key, so a file that was edited
- * or made by someone else is rejected. Only files created by SILONG itself can be restored;
- * there is NO upload feature, and arbitrary SQL is never executed.
- */
+
+
+
+
+
+
+
+
+
+
+
 if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 
-/** All application tables, in dependency order. */
+
 const BACKUP_TABLES = ['users', 'rooms', 'tenants', 'bills', 'payments', 'audit_logs', 'security_alerts',
                        'login_attempts', 'system_settings', 'backups', 'notifications'];
-/** Logs are included in every backup but are NEVER rewound by a restore: the evidence stays. */
+
 const RESTORE_SKIPS = ['audit_logs', 'security_alerts', 'login_attempts', 'notifications', 'backups'];
 
 function backupDir(): string
@@ -23,7 +23,7 @@ function backupDir(): string
     $dir = env('BACKUP_DIR') ?: silongPrivateDir() . DIRECTORY_SEPARATOR . 'backups';
     if (!is_dir($dir)) { @mkdir($dir, 0700, true); }
     $ht = $dir . DIRECTORY_SEPARATOR . '.htaccess';
-    if (is_dir($dir) && !file_exists($ht)) { @file_put_contents($ht, "Require all denied\n"); }   // extra safety if ever web-reachable
+    if (is_dir($dir) && !file_exists($ht)) { @file_put_contents($ht, "Require all denied\n"); }
     return $dir;
 }
 
@@ -38,10 +38,10 @@ function backupSignature(string $content): string
 {
     $key = getEncryptionKey();
     if ($key === null) { throw new RuntimeException('APP_ENCRYPTION_KEY must be configured to sign backups.'); }
-    return hash_hmac('sha256', $content, $key);
+    return hash_hmac('sha256', $content, hash_hkdf('sha256', $key, 32, 'SILONG backup signing v1'));
 }
 
-/** Create a backup file. Returns ['ok'=>bool, 'file'=>name, 'size'=>bytes, 'error'=>text]. */
+
 function createBackup(string $type, ?int $userId): array
 {
     if (getEncryptionKey() === null) { return ['ok' => false, 'error' => 'Configure APP_ENCRYPTION_KEY before creating backups.']; }
@@ -87,7 +87,7 @@ function createBackup(string $type, ?int $userId): array
     }
 }
 
-/** Resolve a backup file name to a safe full path (no folders, no tricks) or null. */
+
 function backupPath(string $name): ?string
 {
     if (!preg_match('/^silong_(backup|prerestore)_\d{8}_\d{6}(_\d{1,2})?\.sql$/', $name)) { return null; }
@@ -95,7 +95,7 @@ function backupPath(string $name): ?string
     return is_file($path) ? $path : null;
 }
 
-/** True when the line is ONE SQL statement: the only ';' outside quotes is the last character. */
+
 function isSingleStatement(string $line): bool
 {
     $inStr = false; $len = strlen($line);
@@ -110,7 +110,7 @@ function isSingleStatement(string $line): bool
     return !$inStr && substr($line, -1) === ';';
 }
 
-/** Check a backup file before it is used. Returns ['ok'=>bool, 'error'=>text, 'lines'=>statements]. */
+
 function validateBackupFile(string $path): array
 {
     $fail = fn(string $m) => ['ok' => false, 'error' => $m, 'lines' => []];
@@ -141,7 +141,7 @@ function validateBackupFile(string $path): array
     return ['ok' => true, 'error' => '', 'lines' => $statements];
 }
 
-/** Run validated statements. Tables listed in RESTORE_SKIPS are left untouched. */
+
 function runBackupStatements(PDO $db, array $statements): void
 {
     $skip = '`(' . implode('|', RESTORE_SKIPS) . ')`';
@@ -157,10 +157,10 @@ function runBackupStatements(PDO $db, array $statements): void
     }
 }
 
-/**
- * Restore from a backup. Steps: validate -> automatic pre-restore backup -> run -> if anything
- * fails, put the pre-restore copy back. Returns ['ok'=>bool, 'error'=>text, 'pre'=>file name].
- */
+
+
+
+
 function restoreBackup(string $path, ?int $userId): array
 {
     $db = getDB();
@@ -174,7 +174,7 @@ function restoreBackup(string $path, ?int $userId): array
         runBackupStatements($db, $check['lines']);
     } catch (Throwable $e) {
         logSystemError('Restore failed: ' . $e->getMessage());
-        $undo = validateBackupFile(backupPath($pre['file']));            // roll back to the safety copy
+        $undo = validateBackupFile(backupPath($pre['file']));
         if ($undo['ok']) { try { runBackupStatements($db, $undo['lines']); } catch (Throwable $e2) { logSystemError('Rollback failed: ' . $e2->getMessage()); } }
         return ['ok' => false, 'error' => 'The restore failed and the previous data was put back. Nothing was lost.', 'pre' => $pre['file']];
     }
@@ -182,7 +182,7 @@ function restoreBackup(string $path, ?int $userId): array
     return ['ok' => true, 'error' => '', 'pre' => $pre['file']];
 }
 
-/** Make sure every real backup file has a row in the backups table. */
+
 function syncBackupRecords(): void
 {
     $db = getDB();

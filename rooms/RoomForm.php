@@ -1,10 +1,10 @@
 <?php
-/** SILONG - rooms/RoomForm.php : shared validation + form for add.php and edit.php. */
+
 if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 
 const ROOM_TYPES = ['Single', 'Double', 'Shared', 'Other'];
 
-/** Validate room input (server side). Returns [errors, clean values]. */
+
 function roomValidate(PDO $db, int $editingId = 0): array
 {
     $errors = [];

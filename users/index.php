@@ -1,11 +1,11 @@
 <?php
-/** SILONG - users/index.php : user management (admin only). All actions are POST + CSRF + permission checked. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('users.manage');
 $db = getDB();
 $me = currentUser();
 
-/** Active administrators other than $excludeId (protects against removing the last admin). */
+
 function otherActiveAdmins(PDO $db, int $excludeId): int
 {
     $s = $db->prepare("SELECT COUNT(*) FROM users WHERE role = 'admin' AND status = 'active' AND id <> ?");
@@ -47,13 +47,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$errors) {
                 $d = $db->prepare('SELECT id FROM users WHERE username = ?'); $d->execute([$username]);
                 if ($d->fetch()) { $errors[] = 'That username is already taken.'; }
-                if ($role === 'tenant') {                               // Tenant Portal account: must point to ONE active tenant without an account
+                if ($role === 'tenant') {
                     $ok = $db->prepare("SELECT t.id FROM tenants t WHERE t.id = ? AND t.is_deleted = 0 AND t.status = 'active'
                                         AND NOT EXISTS (SELECT 1 FROM users u WHERE u.tenant_id = t.id)");
                     $ok->execute([$tenantLink]);
                     if (!$tenantLink || !$ok->fetch()) { $errors[] = 'Choose an active tenant that does not have a portal account yet.'; }
                 } else {
-                    $tenantLink = 0;                                    // staff and admin are never linked to a tenant
+                    $tenantLink = 0;
                 }
             }
             if (!$errors) {
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'edit':
             $name = postStr('full_name'); $role = postStr('role'); $status = postStr('status');
             if (mb_strlen($name) < 2 || mb_strlen($name) > 100) { $errors[] = 'Full name is required (2-100 characters).'; }
-            if ($target['role'] === 'tenant')                      { $role = 'tenant'; }          // portal accounts keep their role
+            if ($target['role'] === 'tenant')                      { $role = 'tenant'; }
             elseif (!in_array($role, ['admin', 'staff'], true))   { $errors[] = 'Please choose a valid role.'; }
             if (!in_array($status, ['active', 'inactive'], true)) { $errors[] = 'Please choose a valid status.'; }
             $losesAdmin = $target['role'] === 'admin' && $target['status'] === 'active' && ($role !== 'admin' || $status !== 'active');
@@ -112,7 +112,7 @@ $unlinked = $db->query("SELECT t.id, t.tenant_code, t.first_name, t.last_name FR
 $pageTitle = 'User Management'; $activeNav = 'users';
 require __DIR__ . '/../includes/header.php';
 
-/** Password fields shared by the create and reset modals. */
+
 function pwFields(string $prefix): void { ?>
   <div class="field"><label for="<?= $prefix ?>_pw">Password <span class="req">*</span></label>
     <div class="pw-wrap"><input type="password" id="<?= $prefix ?>_pw" name="password" required data-pw-policy autocomplete="new-password">

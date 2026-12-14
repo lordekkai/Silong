@@ -1,13 +1,13 @@
 <?php
-/**
- * SILONG - includes/permissions.php
- * Role-Based Access Control (Security Feature 03).
- * The permission is checked on the SERVER for every page and action.
- * Hiding a menu item is only cosmetic; this is the real protection.
- */
+
+
+
+
+
+
 const ROLE_PERMISSIONS = [
-    'admin' => ['*'],   // administrators may do everything
-    'tenant' => ['portal.view'],   // Tenant Portal: own bills and payments only
+    'admin' => ['*'],
+    'tenant' => ['portal.view'],
     'staff' => [
         'dashboard.view',
         'tenants.view', 'tenants.add',
@@ -19,7 +19,7 @@ const ROLE_PERMISSIONS = [
     ],
 ];
 
-/** Reports a staff member may open (admin sees all). */
+
 const STAFF_REPORTS = ['tenant_info', 'room_occupancy', 'unpaid_bills', 'overdue', 'payment_history'];
 
 function can(string $permission): bool
@@ -29,7 +29,7 @@ function can(string $permission): bool
     return in_array('*', $list, true) || in_array($permission, $list, true);
 }
 
-/** Use at the top of every protected page / action handler. */
+
 function requirePermission(string $permission): void
 {
     requireLogin();
@@ -48,7 +48,7 @@ function denyAccess(string $permission): void
     showErrorPage(403, 'Access denied', 'You do not have permission to open this page. This attempt has been recorded.');
 }
 
-/** Friendly error page (inside the layout when signed in). Ends the request. */
+
 function showErrorPage(int $code, string $title, string $message): void
 {
     http_response_code($code);

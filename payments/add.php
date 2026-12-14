@@ -1,9 +1,9 @@
 <?php
-/**
- * SILONG - payments/add.php : record a payment.
- * Rules enforced here (server side): bill must exist, amount > 0, amount <= balance,
- * no duplicate submission, bill and payment saved together in ONE transaction.
- */
+
+
+
+
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('payments.add');
 require_once __DIR__ . '/PaymentLib.php';
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$billId)                         { $errors[] = 'Please choose a bill.'; }
     if (!isValidMoney($amountText) || (float)$amountText <= 0) { $errors[] = 'Amount must be a positive number with up to 2 decimals.'; }
 
-    // Duplicate-submission guard: each form carries a one-time token.
+
     $token = (string)($_POST['form_token'] ?? '');
     if (!hash_equals((string)($_SESSION['pay_token'] ?? ''), $token) || $token === '') {
         $errors[] = 'This form was already submitted. Check the payment list before trying again.';
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $payId = (int)$db->lastInsertId();
                 $receipt = sprintf('RCT-%s-%04d', date('Y'), $payId);
                 $db->prepare('UPDATE payments SET receipt_number = ? WHERE id = ?')->execute([$receipt, $payId]);
-                $new = recalcBill($db, $billId);                         // updates paid, balance and status
+                $new = recalcBill($db, $billId);
                 $db->commit();
                 unset($_SESSION['pay_token']);
                 logAudit('Payment Recorded', 'Payments', "Recorded $receipt: " . peso($amount) . " by {$c['payment_method']} on bill #$billId (balance now " . peso($new['balance']) . ')');
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (empty($_SESSION['pay_token'])) {
-    $_SESSION['pay_token'] = bin2hex(random_bytes(16));      // one-time form token (cleared after a successful save)
+    $_SESSION['pay_token'] = bin2hex(random_bytes(16));
 }
 $bills = $db->query("SELECT b.id, b.tenant_name, b.room_number, b.billing_month, b.billing_year, b.balance, b.due_date, b.status
                      FROM bills b WHERE b.balance > 0 ORDER BY b.tenant_name, b.billing_year, b.billing_month")->fetchAll();

@@ -1,5 +1,5 @@
 <?php
-/** SILONG - security/alerts.php : intrusion alerts; admins review or resolve them (audited). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('alerts.manage');
 $db = getDB();

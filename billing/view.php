@@ -1,5 +1,5 @@
 <?php
-/** SILONG - billing/view.php : bill details, its payments, printable statement. */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('billing.view');
 refreshOverdueBills();

@@ -1,5 +1,5 @@
 <?php
-/** SILONG - security/backup.php : create, download and restore backups (admin only). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('backup.manage');
 require_once __DIR__ . '/../includes/BackupLib.php';
@@ -7,7 +7,7 @@ $db = getDB();
 $me = currentUser();
 syncBackupRecords();
 
-// ---- download (GET, admin only; the file lives outside the web root and is streamed by PHP) ----
+
 if (isset($_GET['download'])) {
     $id = toId($_GET['download']);
     $s = $db->prepare("SELECT file_name FROM backups WHERE id = ? AND status = 'completed'"); $s->execute([$id]);
@@ -71,15 +71,6 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-head"><h2>Backup &amp; Restore</h2>
   <form method="post"><?= csrfField() ?><input type="hidden" name="action" value="create"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-database"></i> Create a backup</button></form></div>
-
-<div class="card"><h3>How this works</h3>
-  <ol><li><strong>Create a backup</strong> to save the current SILONG data on this server.</li>
-      <li><strong>Download a copy</strong> to keep it somewhere safe.</li>
-      <li><strong>Restore data</strong> only when you want to replace current SILONG data with one of the backup files listed below.</li></ol>
-  <p class="muted">Backups are kept <?= backupOutsideWebRoot() ? 'outside the website folder' : 'in a protected folder' ?>. A restore only uses files listed below. It requires the same SILONG encryption key that created the backup.</p>
-  <p class="muted">Before restoring, SILONG saves the current data as an automatic safety backup. Audit logs, security alerts, and login history are kept.</p>
-  <p class="muted">A downloaded copy cannot be uploaded from this page. To restore an off-server copy, an administrator must put the signed backup file back in SILONG’s private backup folder.</p>
-</div>
 
 <div class="card"><h3>Available backups</h3>
   <?php if (!$backups): ?><div class="empty">No backups yet.</div><?php else: ?>

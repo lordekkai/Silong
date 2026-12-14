@@ -1,5 +1,5 @@
 <?php
-/** SILONG - notifications.php : in-app notifications for administrators. */
+
 require_once __DIR__ . '/includes/bootstrap.php';
 requirePermission('security.view');
 $db  = getDB();

@@ -1,5 +1,5 @@
 <?php
-/** SILONG - ChangePassword.php : users change their own password (current password required). */
+
 require_once __DIR__ . '/includes/bootstrap.php';
 requireLogin();
 

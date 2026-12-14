@@ -1,5 +1,5 @@
 <?php
-/** SILONG - security/LoginAttempts.php : every sign-in attempt (admin only). */
+
 require_once __DIR__ . '/../includes/bootstrap.php';
 requirePermission('security.view');
 $db = getDB();
