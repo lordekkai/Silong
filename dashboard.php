@@ -75,8 +75,6 @@ $cards = [
       <div><span><?= e($label) ?></span><strong><?= e($value) ?></strong></div></div>
   <?php endforeach; ?>
 </div>
-<p class="muted" style="margin-top:-.6rem"><?= (int)$stats['maintenance'] ?> room(s) under maintenance. Figures are calculated live from the database.</p>
-
 <div class="grid-2">
   <div class="card chart-card"><h3>Monthly Payment Collection (<?= $year ?>)</h3>
     <div class="chart-box"><canvas data-chart="<?= e(json_encode($charts['monthly'])) ?>"></canvas></div></div>

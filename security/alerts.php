@@ -35,7 +35,6 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="page-head"><h2>Security Alerts</h2><a class="btn btn-light" href="<?= e(baseUrl('dashboard.php')) ?>">Back to Dashboard</a></div>
 <div class="card">
-  <p class="muted">Alerts only warn you. SILONG never bans a user automatically: unlocking accounts is your decision (User Management).</p>
   <form class="filters" method="get">
     <div class="field"><label for="status">Status</label><select id="status" name="status" data-autosubmit><option value="">All</option>
       <?php foreach (['open', 'reviewed', 'resolved'] as $s): ?><option value="<?= e($s) ?>" <?= $status === $s ? 'selected' : '' ?>><?= e(ucfirst($s)) ?></option><?php endforeach; ?></select></div>

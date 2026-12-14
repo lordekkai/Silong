@@ -5,9 +5,9 @@ if (!defined('SILONG_BOOTSTRAPPED')) { http_response_code(404); exit; }
 function enforceRequestRateLimit(): void
 {
     $ip = clientIp();
-    $rules = [['requests', 120, 60]];
+    $rules = [['requests', 300, 60]];
     if (($_SERVER['SCRIPT_NAME'] ?? '') === '/silong/login.php' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        $rules[] = ['login', 10, 300];
+        $rules[] = ['login', 30, 300];
     }
     $dir = silongPrivateDir() . DIRECTORY_SEPARATOR . 'rate_limits';
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
