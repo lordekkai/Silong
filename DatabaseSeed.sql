@@ -17,10 +17,10 @@ SET NAMES utf8mb4;
 
 
 INSERT IGNORE INTO users
-  (id, full_name, username, password_hash, role, status, must_change_password)
+  (id, full_name, username, password_hash, role, status)
 VALUES
-  (1, 'System Administrator', 'admin', '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza', 'admin', 'active', 0),
-  (2, 'Staff Member', 'staff', '$2y$10$l1.se8s7guDknMbwx5YgAukt9w./VmEBi2j4A7qwzmaxCDzEd6IXO', 'staff', 'active', 0);
+  (1, 'System Administrator', 'admin', '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza', 'admin', 'active'),
+  (2, 'Staff Member', 'staff', '$2y$10$l1.se8s7guDknMbwx5YgAukt9w./VmEBi2j4A7qwzmaxCDzEd6IXO', 'staff', 'active');
 
 
 INSERT IGNORE INTO rooms
@@ -63,10 +63,10 @@ VALUES
 
 
 INSERT IGNORE INTO users
-  (id, full_name, username, password_hash, role, status, must_change_password, tenant_id)
+  (id, full_name, username, password_hash, role, status, tenant_id)
 VALUES
-  (3, 'Juan Dela Cruz', 'juan', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 0, 1),
-  (4, 'Ana Garcia', 'ana', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 0, 4);
+  (3, 'Juan Dela Cruz', 'juan', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 1),
+  (4, 'Ana Garcia', 'ana', '$2y$10$//3cWHJz9MziQE3aWjn/tuX.B6g5nNzy3iX9gu6/a1AiKad25h35O', 'tenant', 'active', 4);
 
 
 INSERT IGNORE INTO bills

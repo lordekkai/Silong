@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'The new password needs: ' . implode(', ', $pe) . '.';
     }
     if (!$errors) {
-        getDB()->prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?')
+        getDB()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
                ->execute([password_hash($new, PASSWORD_DEFAULT), $uid]);
         logAudit('Password Changed', 'Users', 'User changed their own password');
         session_regenerate_id(true);

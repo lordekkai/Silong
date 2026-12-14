@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS users (
   status               ENUM('active','inactive') NOT NULL DEFAULT 'active',
   failed_attempts      TINYINT UNSIGNED NOT NULL DEFAULT 0,
   locked_until         DATETIME NULL,
-  must_change_password TINYINT(1) NOT NULL DEFAULT 0,
   tenant_id            INT UNSIGNED NULL,
   last_login           DATETIME NULL,
   created_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -317,11 +316,11 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 
 INSERT IGNORE INTO users
-  (id, full_name, username, password_hash, role, status, must_change_password)
+  (id, full_name, username, password_hash, role, status)
 VALUES
   (1, 'System Administrator', 'admin',
    '$2y$10$CcfhF0gmImchrwo5LrSL1O5zTfWJF/zHieQC5HckvuqtVfKk/kHza',
-   'admin', 'active', 0);
+   'admin', 'active');
 
 
 INSERT IGNORE INTO system_settings (setting_key, setting_value) VALUES

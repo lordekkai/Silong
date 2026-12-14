@@ -54,7 +54,7 @@ function requireLogin(): void
         redirect('login.php');
     }
 
-    $stmt = getDB()->prepare('SELECT id, username, full_name, role, status, must_change_password FROM users WHERE id = ?');
+    $stmt = getDB()->prepare('SELECT id, username, full_name, role, status FROM users WHERE id = ?');
     $stmt->execute([$_SESSION['user']['id']]);
     $row = $stmt->fetch();
     if (!$row || $row['status'] !== 'active') {
@@ -67,10 +67,6 @@ function requireLogin(): void
                          'full_name' => $row['full_name'], 'role' => $row['role']];
     $_SESSION['last_activity'] = time();
 
-    if ($row['must_change_password'] && basename($_SERVER['SCRIPT_NAME']) !== 'ChangePassword.php'
-        && basename($_SERVER['SCRIPT_NAME']) !== 'logout.php') {
-        redirect('ChangePassword.php');
-    }
 }
 
 function destroySession(): void
@@ -134,7 +130,7 @@ function attemptLogin(string $username, string $password): array
     $db    = getDB();
     $ip    = clientIp();
     $max   = min(5, max(3, (int)setting('max_login_attempts', '5')));
-    $mins  = max(1, (int)setting('lockout_minutes', '15'));
+    $mins  = max(1, (int)setting('lockout_minute', '1'));
     $generic = ['ok' => false, 'message' => 'Invalid username or password.'];
 
     $stmt = $db->prepare('SELECT * FROM users WHERE username = ?');

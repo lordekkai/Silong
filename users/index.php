@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             if (!$errors) {
-                $db->prepare('INSERT INTO users (full_name, username, password_hash, role, must_change_password, tenant_id) VALUES (?,?,?,?,?,?)')
-                   ->execute([$name, $username, password_hash($pw, PASSWORD_DEFAULT), $role, postStr('must_change') === '1' ? 1 : 0, $tenantLink ?: null]);
+                $db->prepare('INSERT INTO users (full_name, username, password_hash, role, tenant_id) VALUES (?,?,?,?,?)')
+                   ->execute([$name, $username, password_hash($pw, PASSWORD_DEFAULT), $role, $tenantLink ?: null]);
                 logAudit('User Created', 'Users', "Created $role account '$username'" . ($tenantLink ? " linked to tenant id $tenantLink" : ''));
                 flash('success', "User '$username' was created.");
             }
@@ -85,10 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pw = (string)($_POST['password'] ?? ''); $cf = (string)($_POST['confirm_password'] ?? '');
             $errors = passwordErrors($pw, $cf);
             if (!$errors) {
-                $db->prepare('UPDATE users SET password_hash=?, must_change_password=1, failed_attempts=0, locked_until=NULL WHERE id=?')
+                $db->prepare('UPDATE users SET password_hash=?, failed_attempts=0, locked_until=NULL WHERE id=?')
                    ->execute([password_hash($pw, PASSWORD_DEFAULT), $uid]);
-                logAudit('Password Changed', 'Users', "Administrator reset the password of '{$target['username']}' (change required at next login)");
-                flash('success', "Password reset for '{$target['username']}'. They must change it at the next login.");
+                logAudit('Password Changed', 'Users', "Administrator reset the password of '{$target['username']}'");
+                flash('success', "Password reset for '{$target['username']}'.");
             }
             break;
 
@@ -150,7 +150,6 @@ function pwFields(string $prefix): void { ?>
     <div class="field"><label for="c_tenant">Linked tenant (Tenant role only)</label><select id="c_tenant" name="tenant_id"><option value="">— not a tenant account —</option>
       <?php foreach ($unlinked as $ut): ?><option value="<?= (int)$ut['id'] ?>"><?= e($ut['tenant_code'] . ' – ' . $ut['last_name'] . ', ' . $ut['first_name']) ?></option><?php endforeach; ?></select>
       <span class="hint">A tenant account can only see that tenant's own bills and payments.</span></div>
-    <div class="field"><label>&nbsp;</label><label><input type="checkbox" name="must_change" value="1" style="width:auto"> Require password change at first login</label></div>
     <?php pwFields('c'); ?></div></div>
   <div class="modal-foot"><button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-primary" type="submit">Create user</button></div></form></div></div>
 
@@ -168,6 +167,6 @@ function pwFields(string $prefix): void { ?>
   <?= csrfField() ?><input type="hidden" name="action" value="reset_password"><input type="hidden" name="id" value="">
   <div class="modal-head"><h3>Reset password: <span data-fill-text="username"></span></h3><button type="button" class="modal-close" data-close>&times;</button></div>
   <div class="modal-body"><div class="form-grid" style="grid-template-columns:1fr"><?php pwFields('r'); ?></div>
-    <p class="muted">The user must choose a new password at the next login. The account is also unlocked.</p></div>
+    <p class="muted">The account is also unlocked.</p></div>
   <div class="modal-foot"><button type="button" class="btn btn-light" data-close>Cancel</button><button class="btn btn-primary" type="submit">Reset password</button></div></form></div></div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
